@@ -103,7 +103,7 @@ src/pipeline.py    → orquestração CLI
 | `src/security.py`, `src/memory.py` | Guardrails e memória Redis do protótipo | Equivalem aos controles do agente |
 | `src/db.py`, `supabase/migrations/001_init.sql` | Persistência opcional do protótipo | **Não usada** pelo workflow ativo (que usa Sheets) |
 | `src/n8n_bridge.py` | Cliente webhook genérico do protótipo | **Não é** o disparo do fluxo ativo |
-| `tests/` | 30 testes do protótipo e dos guardrails | Garante que as regras não regressam |
+| `tests/` | 35 testes: protótipo, guardrails e aderência ao export do n8n | Garante que as regras não regressam e que o repo não se desalinha do fluxo |
 | `.env.example`, `requirements.txt`, `pyproject.toml`, `.gitignore` | Config, dependências e qualidade | Suporte ao protótipo |
 | `output/.gitkeep` | Diretório de saída versionado | Saída local |
 
@@ -174,7 +174,56 @@ ruff check . && ruff format --check . && mypy src
 
 ---
 
-## 8. Qualidade
+## 8. Como testar
 
-`pytest`: 30 testes · `ruff`: limpo · `mypy`: limpo. Nenhuma chave, URL de
+### 8.1 Protótipo local — executável por qualquer avaliador
+
+```powershell
+python -m pytest -q
+python -m pytest -q tests/test_reconciler.py -v
+python -m src.pipeline --offline --dry-run
+```
+
+Esses testes cobrem **o protótipo Python**: extração do PDF, erratas, anomalia
+do JAT-02, vigência do ALE-65, lacunas e guardrails. Eles **não** chamam o n8n
+e não substituem o teste do workflow ao vivo.
+
+### 8.2 Aderência ao n8n — testes do export
+
+`tests/test_workflow_export.py` valida que o repositório continua fiel ao
+workflow ativo: nome, 16 nós, cadeia de conexões, agente com parser estruturado,
+memória Redis, modelo Gemini via OpenRouter, três abas do Sheets e credenciais
+redacionadas.
+
+```powershell
+python -m pytest -q tests/test_workflow_export.py -v
+```
+
+Se o workflow mudar no n8n, atualize
+`n8n/workflow-agente-multimodal.live.json` via MCP (`get_workflow_details`,
+`detailLevel=full`) e rode esse teste antes de commitar.
+
+### 8.3 Workflow ao vivo no n8n
+
+1. Abra o workflow no n8n e clique em **Execute workflow**.
+2. Preencha os campos do `Tool Trigger` (`email`, `nome`, `pacote`, `metodo`, `valor`).
+3. Confirme que o Google Drive localiza `Case_IA_Tabela_de_Precos_Exemplo (1).pdf`
+   e que o nó de download entrega o binário ao agente.
+4. Verifique no Google Sheets as abas `1_Resumo_Executivo`,
+   `2_Fila_Revisao_HITL` e `3_Catalogo_Padronizado`.
+5. Via MCP na IDE, use `search_workflow_executions` e
+   `get_workflow_execution` para ler status/erros; use `get_workflow_details`
+   para comparar com o export versionado.
+
+**Critérios de aceite:** agente retorna JSON com `registros`; regras mantêm
+CAM-01 em 7.940,00 e JAT-02 como `VERMELHO` sem alterar 1.389,00; planilha com
+as três abas. Se o nó do agente falhar com `resource not found`, o modelo
+OpenRouter configurado está indisponível — isso é ajuste de configuração no
+nó, não falha das regras.
+
+---
+
+## 9. Qualidade
+
+`pytest`: 35 testes · `ruff`: limpo · `mypy`: limpo. Nenhuma chave, URL de
 instância ou ID de credencial está versionado; `.env` é ignorado pelo Git.
