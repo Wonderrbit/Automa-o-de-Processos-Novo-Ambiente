@@ -1,0 +1,44 @@
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+mcp_config.json
+*mcp*config*.json
+*n8n*token*
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Saídas geradas (mantemos apenas os .gitkeep)
+output/*
+!output/.gitkeep
+
+# IDEs / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Arquivos temporários de depuração
+*_check.py
+*_check.txt
+*_debug.py
+*_debug.txt
+debug_p*.py
+debug_p*.txt
+gen_fixture.py
+gen_fixture.txt
+check*.py
+check*.txt
+run*.txt
+pytest*.txt

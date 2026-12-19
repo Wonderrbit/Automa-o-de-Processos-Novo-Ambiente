@@ -1,0 +1,25 @@
+# Extração determinística de texto/layout
+pymupdf>=1.24,<2
+pdfplumber>=0.11,<1
+
+# Modelos validados (Structured Outputs) e planilha
+pydantic>=2.7,<3
+openpyxl>=3.1,<4
+
+# IA estruturada (OpenRouter / Gemini / OpenAI — endpoint OpenAI-compatible)
+openai>=1.30,<3
+
+# Integração n8n
+requests>=2.31,<3
+
+# Memória de sessão multimodal (Redis)
+redis>=5.0,<7
+
+# Utilitários
+python-dotenv>=1.0,<2
+
+# Qualidade (desenvolvimento)
+pytest>=8.0,<9
+ruff>=0.5,<1
+mypy>=1.10,<2
+types-requests>=2.31

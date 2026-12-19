@@ -1,0 +1,63 @@
+{
+  "_comentario": "Transcricao revisada por humano da pagina 5 (imagem). Usada quando nao ha chave de IA ou a chamada falha. Nao inventa valores; '—' permanece como lacuna.",
+  "pagina": 5,
+  "observacoes": "Lancamentos 2027 - itens incluidos apos o fechamento da tabela. Precos em R$ por unidade, sem IPI.",
+  "registros": [
+    {
+      "codigo": "JUC-01",
+      "produto": "Poltrona Juçara",
+      "variacao": "Grade 1",
+      "valor_bruto_pdf": "5.290,00",
+      "preco_extraido_pdf": "5290.00",
+      "dados_extras": {"medida_cm": "80 × 85 × 90"}
+    },
+    {
+      "codigo": "JUC-01",
+      "produto": "Poltrona Juçara",
+      "variacao": "Grade 2",
+      "valor_bruto_pdf": "5.640,00",
+      "preco_extraido_pdf": "5640.00",
+      "dados_extras": {"medida_cm": "80 × 85 × 90"}
+    },
+    {
+      "codigo": "JUC-01",
+      "produto": "Poltrona Juçara",
+      "variacao": "Grade 3",
+      "valor_bruto_pdf": "6.180,00",
+      "preco_extraido_pdf": "6180.00",
+      "dados_extras": {"medida_cm": "80 × 85 × 90"}
+    },
+    {
+      "codigo": "JUC-01",
+      "produto": "Poltrona Juçara",
+      "variacao": "Grade 4",
+      "valor_bruto_pdf": "—",
+      "preco_extraido_pdf": null,
+      "dados_extras": {"medida_cm": "80 × 85 × 90"}
+    },
+    {
+      "codigo": "JUC-01",
+      "produto": "Poltrona Juçara",
+      "variacao": "Couro",
+      "valor_bruto_pdf": "7.350,00",
+      "preco_extraido_pdf": "7350.00",
+      "dados_extras": {"medida_cm": "80 × 85 × 90"}
+    },
+    {
+      "codigo": "CAL-01",
+      "produto": "Mesa de centro Calcário",
+      "variacao": "Freijó",
+      "valor_bruto_pdf": "3.780,00",
+      "preco_extraido_pdf": "3780.00",
+      "dados_extras": {"medida_cm": "100 × 60 × 35"}
+    },
+    {
+      "codigo": "CAL-01",
+      "produto": "Mesa de centro Calcário",
+      "variacao": "Travertino",
+      "valor_bruto_pdf": "4.250,00",
+      "preco_extraido_pdf": "4250.00",
+      "dados_extras": {"medida_cm": "100 × 60 × 35"}
+    }
+  ]
+}
