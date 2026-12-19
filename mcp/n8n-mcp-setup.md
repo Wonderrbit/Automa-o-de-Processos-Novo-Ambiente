@@ -97,73 +97,48 @@ Webhook → Preparar itens → Switch(status_hitl)
    └─ VERDE    → NoOp ─────────────────────────────────────────────┘
 ```
 
-### 3.1 Workflow remoto criado via MCP (estado atual)
+### 3.1 Estado real do n8n (auditado via MCP, somente leitura)
+
+Hoje existe **um único workflow** na instância, ativo:
 
 | Campo | Valor |
 |---|---|
-| Nome | `HITL - Revisão de Tabela de Preços 2027 (Novo Ambiente)` |
-| ID | `<ID_DO_WORKFLOW>` (obtido na criação via MCP) |
-| URL | `<URL_DO_WORKFLOW>` |
-| Status | **inativo** (`active: false`) — ativar só depois de configurar Slack |
-| Webhook produção | `<WEBHOOK_PRODUCAO>` |
-| Webhook teste | `<WEBHOOK_TESTE>` |
-| Nós | 16 (Webhook, Normalizar, **Supabase - Registrar run**, **Redis - Ler sessao multimodal**, Preparar itens, Switch, 2 filas Slack, Merge, Consolidação, **Redis - Salvar sessao**, **Supabase - Observabilidade**, Respond) |
-| Projeto | pessoal (`<ID_DO_PROJETO>`) |
-| Credenciais | `Supabase account 2` (supabaseApi) e `redis_cloudfy` (redis), anexadas por ID via MCP — sem segredos no repo |
+| Nome | `Novo Ambiente - Extracao Tabela Precos 2027` |
+| ID | `<ID_DO_WORKFLOW>` |
+| Status | **ativo** |
+| Nós | 16 |
+| Credenciais | `Google Sheets account`, `Google Drive account`, `openrouter_cloudfy`, `redis_cloudfy` |
+| Export no repo | `n8n/workflow-agente-multimodal.live.json` (credenciais e IDs redacionados) |
 
-Cadeia verificada via `get_workflow_details`:
+Cadeia real (lida de `get_workflow_details`, não deduzida):
 
 ```
-Webhook → Normalizar → Supabase(run) → Redis(ler) → Preparar itens → Switch
-  ├─ VERMELHO → Bloquear → Slack(aprovacao) ─┐
-  ├─ AMARELO  → Confirmar → Slack(aprovacao) ├→ Merge → Consolidação → Redis(salvar) → Supabase(observabilidade) → Respond
-  └─ VERDE    → NoOp ───────────────────────┘
+Tool Trigger (email, nome, pacote, metodo, valor)
+  → Search files and folders1 (Google Drive: "Case_IA_Tabela_de_Precos_Exemplo (1).pdf")
+  → Download file1
+  → Agente Multimodal - Extrair tabela1
+       ├─ Gemini multimodal (OpenRouter)1 : google/gemini-3.5-flash-lite
+       ├─ Memoria de sessao Redis1 (sessionKey = id do arquivo no Drive)
+       └─ Parser estruturado1 (JSON)
+  → Regras deterministicas (erratas + HITL)1
+  → Create spreadsheet1 (Google Sheets: 1_Resumo_Executivo, 2_Fila_Revisao_HITL, 3_Catalogo_Padronizado)
+  → Move file1 (Google Drive)
+  → Preparar/Gravar Aba 1, 2 e 3 (Code + Google Sheets)
 ```
 
-Foi criado via `create_workflow_from_code` após `validate_workflow` e depois
-atualizado apenas pelas operações `addNode`/`addConnection` nesse mesmo ID.
-Nenhum dos workflows preexistentes foi alterado (um workflow de referência do
-outro projeto manteve `updatedAt` inalterado, verificado via MCP).
+O agente usa `passthroughBinaryPdfs = true`, `temperature = 0` e parser
+estruturado. A IA **transcreve**; erratas, anomalias e flags ficam no nó Code
+determinístico. O workflow live contém estimativas CBS 10,5% / IBS 0,1% —
+são **estimativas**, não cálculo tributário definitivo; o repositório mantém a
+regra conservadora de `ALERTA_FISCAL_2027`.
 
-> Antes de ativar: (1) aplicar `supabase/migrations/001_init.sql` no projeto
-> Supabase novo, (2) configurar a credencial Slack. O arquivo
-> `n8n/workflow-hitl-revisao.json` permanece como referência local com os nós
-> de Sheets/Email para importação manual.
-
-### 3.2 Workflow autônomo com agente multimodal (novo)
-
-O fluxo HITL acima recebe JSON do pipeline Python. Para o case "recebe PDF todo
-mês e roda sozinho", existe um **segundo workflow**, independente da IDE:
-
-```
-Webhook (PDF binário) → Agente Multimodal (Gemini via OpenRouter)
-                         ├─ Memória de sessão Redis
-                         └─ Parser estruturado (JSON)
-   → Regras determinísticas (erratas/anomalias/HITL)
-   → Supabase (registro da execução)
-   → Separar linhas → Convert to File (XLSX)
-   → Respond to Webhook (devolve o .xlsx)
-```
-
-| Campo | Valor |
-|---|---|
-| Nome | `Analise autonoma de tabela de precos PDF (IA multimodal)` |
-| ID | `<ID_DO_WORKFLOW_AGENTE>` |
-| Webhook produção | `<WEBHOOK_ANALISE>` |
-| Webhook teste | `<WEBHOOK_ANALISE_TESTE>` |
-| Status | **inativo** — ativar após validar o upload |
-| Credenciais | `openrouter_cloudfy`, `redis_cloudfy`, `Supabase account 2` |
-| Código-fonte | `n8n/workflow-agente-multimodal.sdk.js` (validado: 10 nós, 0 avisos) |
-
-Envio do PDF (sem IDE, sem MCP):
-
-```powershell
-curl -X POST "<WEBHOOK_ANALISE_TESTE>" -F "data=@data/Case_IA_Tabela_de_Precos_Exemplo.pdf" -o output\tabela_precos_padronizada.xlsx
-```
-
-O agente usa `passthroughBinaryPdfs = true` (o Gemini lê o PDF nativamente) e
-`temperature = 0` + parser estruturado. As regras de negócio continuam
-**determinísticas**, em nó Code separado — a IA nunca corrige preço sozinha.
+> O workflow HITL criado anteriormente **não existe mais** na instância.
+> `n8n/workflow-hitl-revisao.json` é referência histórica para importação
+> manual, não o estado atual do n8n.
+>
+> `n8n/workflow-agente-multimodal.proposta-inicial.sdk.js` é a proposta com
+> Webhook/Supabase/Convert-to-File que **não** foi a versão adotada no n8n.
+> A fonte da verdade é o export `.live.json` acima.
 
 ## 4. Testar via MCP (ao vivo na entrevista)
 

@@ -1,0 +1,1077 @@
+{
+  "id": "<REDACTED>",
+  "name": "Novo Ambiente - Extracao Tabela Precos 2027",
+  "active": true,
+  "isArchived": false,
+  "versionId": "<REDACTED>",
+  "activeVersionId": "<REDACTED>",
+  "triggerCount": 1,
+  "nodeCount": 16,
+  "createdAt": "2026-12-19T18:23:36.816Z",
+  "updatedAt": "2026-12-19T22:39:05.364Z",
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "America/Sao_Paulo",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": [],
+  "parentFolderId": null,
+  "description": "Webhook recebe qualquer PDF, agente multimodal extrai dados, regras deterministicas aplicam erratas/HITL e devolve XLSX. Independente da IDE.",
+  "scopes": [
+    "execution:delete",
+    "execution:list",
+    "execution:read",
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true,
+  "connections": {
+    "Tool Trigger": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Aba 1 - Resumo": {
+      "main": [
+        [
+          {
+            "node": "Gravar Aba 1 - Resumo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Aba 2 - HITL": {
+      "main": [
+        [
+          {
+            "node": "Gravar Aba 2 - HITL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Aba 3 - Catalogo": {
+      "main": [
+        [
+          {
+            "node": "Gravar Aba 3 - Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders1": {
+      "main": [
+        [
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        [
+          {
+            "node": "Agente Multimodal - Extrair tabela1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Multimodal - Extrair tabela1": {
+      "main": [
+        [
+          {
+            "node": "Regras deterministicas (erratas + HITL)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini multimodal (OpenRouter)1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Multimodal - Extrair tabela1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria de sessao Redis1": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente Multimodal - Extrair tabela1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser estruturado1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agente Multimodal - Extrair tabela1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regras deterministicas (erratas + HITL)1": {
+      "main": [
+        [
+          {
+            "node": "Create spreadsheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create spreadsheet1": {
+      "main": [
+        [
+          {
+            "node": "Move file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move file1": {
+      "main": [
+        [
+          {
+            "node": "Preparar Aba 1 - Resumo",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Preparar Aba 2 - HITL",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Preparar Aba 3 - Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "email"
+            },
+            {
+              "name": "nome"
+            },
+            {
+              "name": "pacote"
+            },
+            {
+              "name": "metodo"
+            },
+            {
+              "name": "valor",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "id": "<REDACTED>",
+      "name": "Tool Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -336,
+        912
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const lista = $('Regras deterministicas (erratas + HITL)1').first().json.resumo_executivo || [];\nreturn lista.map(item => ({ json: item }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        720
+      ],
+      "id": "<REDACTED>",
+      "name": "Preparar Aba 1 - Resumo"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Create spreadsheet1').item.json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "1_Resumo_Executivo",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1696,
+        720
+      ],
+      "id": "<REDACTED>",
+      "name": "Gravar Aba 1 - Resumo",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<REDACTED>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const lista = $('Regras deterministicas (erratas + HITL)1').first().json.fila_hitl || [];\nreturn lista.map(item => ({ json: item }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        912
+      ],
+      "id": "<REDACTED>",
+      "name": "Preparar Aba 2 - HITL"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Create spreadsheet1').item.json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "2_Fila_Revisao_HITL",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1696,
+        912
+      ],
+      "id": "<REDACTED>",
+      "name": "Gravar Aba 2 - HITL",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<REDACTED>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const lista = $('Regras deterministicas (erratas + HITL)1').first().json.catalogo_completo || [];\nreturn lista.map(item => ({ json: item }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        1104
+      ],
+      "id": "<REDACTED>",
+      "name": "Preparar Aba 3 - Catalogo"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Create spreadsheet1').item.json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "3_Catalogo_Padronizado",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "<REDACTED>",
+              "displayName": "codigo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "<REDACTED>",
+              "displayName": "produto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "<REDACTED>",
+              "displayName": "variacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "<REDACTED>",
+              "displayName": "valor_bruto_pdf",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "<REDACTED>",
+              "displayName": "preco_extraido_pdf",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "<REDACTED>",
+              "displayName": "preco_reconciliado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "<REDACTED>",
+              "displayName": "preco_pos_promocao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "<REDACTED>",
+              "displayName": "split_payment_2027_est",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "<REDACTED>",
+              "displayName": "liquido_caixa_2027_est",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "<REDACTED>",
+              "displayName": "status_hitl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "<REDACTED>",
+              "displayName": "prioridade_revisao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "<REDACTED>",
+              "displayName": "flags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "<REDACTED>",
+              "displayName": "motivo_alerta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "<REDACTED>",
+              "displayName": "status_fiscal_2027",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "<REDACTED>",
+              "displayName": "pagina_origem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "<REDACTED>",
+              "displayName": "auditoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1696,
+        1104
+      ],
+      "id": "<REDACTED>",
+      "name": "Gravar Aba 3 - Catalogo",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<REDACTED>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "Case_IA_Tabela_de_Precos_Exemplo (1).pdf",
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -112,
+        912
+      ],
+      "id": "<REDACTED>",
+      "name": "Search files and folders1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "<REDACTED>",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        112,
+        912
+      ],
+      "id": "<REDACTED>",
+      "name": "Download file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "<REDACTED>",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Leia o PDF anexo. Transcreva TODAS as linhas de preÃ§o, preservando exatamente o valor impresso em valor_bruto_pdf (incluindo \"â\" e \"sob consulta\"). Use variacao = Grade 1..4 / Couro / acabamento conforme a tabela. Inclua a seÃ§Ã£o \"CorreÃ§Ãµes desta ediÃ§Ã£o\" em metadata.erratas. NÃO corrija, NÃO calcule e NÃO invente nada. Responda apenas o JSON estruturado.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Agente determinÃ­stico de extraÃ§Ã£o. Nunca altere valores impressos. Nunca interprete regras de negÃ³cio; apenas transcreva.",
+          "maxIterations": 2,
+          "returnIntermediateSteps": false,
+          "passthroughBinaryImages": true,
+          "passthroughBinaryPdfs": true
+        }
+      },
+      "id": "<REDACTED>",
+      "name": "Agente Multimodal - Extrair tabela1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        400,
+        912
+      ]
+    },
+    {
+      "parameters": {
+        "model": "google/gemini-3.5-flash-lite",
+        "options": {
+          "maxTokens": 12000,
+          "responseFormat": "json_object",
+          "temperature": 0,
+          "timeout": 180000
+        }
+      },
+      "id": "<REDACTED>",
+      "name": "Gemini multimodal (OpenRouter)1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        344,
+        1144
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "<REDACTED>",
+          "name": "openrouter_cloudfy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Search files and folders1').item.json.id }}",
+        "sessionTTL": 86400,
+        "contextWindowLength": 3
+      },
+      "id": "<REDACTED>",
+      "name": "Memoria de sessao Redis1",
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.6,
+      "position": [
+        472,
+        1144
+      ],
+      "credentials": {
+        "redis": {
+          "id": "<REDACTED>",
+          "name": "redis_cloudfy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{ \"registros\": [{ \"codigo\": \"JAT-01\", \"produto\": \"SofÃ¡ JatobÃ¡\", \"variacao\": \"Grade 1\", \"valor_bruto_pdf\": \"9.870,00\", \"pagina_origem\": 2 }], \"metadata\": { \"vigencia\": \"04/01/2027\", \"ipi_pdf_pct\": 5, \"regra_com_pct\": 8, \"erratas\": [\"CAM-01 couro 7.940,00\"] } }"
+      },
+      "id": "<REDACTED>",
+      "name": "Parser estruturado1",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        600,
+        1144
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst out = (item && typeof item.output === \"object\" && item.output) ? item.output : (item || {});\nconst brutos = Array.isArray(out.registros) ? out.registros : [];\nconst meta = out.metadata || {};\nconst runId = (item && item.run_id) || `RUN-${new Date().toISOString().slice(0, 10)}`;\n\nconst ALIQUOTA_CBS_2027 = 0.105; // 10,5% CBS\nconst ALIQUOTA_IBS_2027 = 0.001; // 0,1% IBS teste 2027\nconst ALIQUOTA_TOTAL_SPLIT = ALIQUOTA_CBS_2027 + ALIQUOTA_IBS_2027; // 10,6%\n\nconst filtrados = brutos.filter(r => String(r.codigo || \"\").toLowerCase() !== \"codigo\");\n\nconst rows = filtrados.map((r) => {\n  const raw = String(r.valor_bruto_pdf ?? \"\").trim();\n  const limpo = raw.replace(\"R$\", \"\").replace(/\\s/g, \"\");\n  let preco = null;\n  if (/^\\d{1,3}(\\.\\d{3})*(,\\d{2})?$/.test(limpo)) preco = Number(limpo.replace(/\\./g, \"\").replace(\",\", \".\"));\n  else if (/^\\d{1,3}(\\.\\d{3})?$/.test(limpo)) preco = Number(limpo.replace(/\\./g, \"\"));\n\n  return {\n    codigo: String(r.codigo ?? \"\").trim(),\n    produto: String(r.produto ?? \"\").trim(),\n    variacao: String(r.variacao ?? \"\").trim(),\n    valor_bruto_pdf: raw,\n    preco_extraido_pdf: preco,\n    preco_reconciliado: preco,\n    preco_pos_promocao: null,\n    cbs_2027_10_5_est: null,\n    ibs_2027_0_1_est: null,\n    split_payment_2027_total_est: null,\n    liquido_caixa_2027_est: null,\n    status_hitl: \"VERDE\",\n    prioridade_revisao: \"3 - Aprovado Automatico\",\n    flags: [],\n    motivo_alerta: \"\",\n    status_fiscal_2027: \"OK - Regra Transicao 2027 (CBS+IBS)\",\n    pagina_origem: Number(r.pagina_origem ?? 0),\n    auditoria: []\n  };\n});\n\nconst achar = (c, vPrefix) => rows.find((r) => r.codigo === c && r.variacao.toLowerCase().startsWith(vPrefix.toLowerCase()));\nconst flag = (r, nome, motivo, status) => {\n  if (!r.flags.includes(nome)) r.flags.push(nome);\n  r.motivo_alerta = r.motivo_alerta ? r.motivo_alerta + \" | \" + motivo : motivo;\n  if (status === \"VERMELHO\") {\n    r.status_hitl = \"VERMELHO\";\n    r.prioridade_revisao = \"1 - Bloqueio Critico\";\n  } else if (status === \"AMARELO\" && r.status_hitl !== \"VERMELHO\") {\n    r.status_hitl = \"AMARELO\";\n    r.prioridade_revisao = \"2 - Conferencia Humana\";\n  }\n};\n\nconst cam = achar(\"CAM-01\", \"Couro\");\nif (cam && cam.preco_reconciliado === 7490) {\n  cam.preco_reconciliado = 7940;\n  flag(cam, \"ERRATA_APLICADA\", \"Errata pag.4: 7.490,00 corrigido para 7.940,00\", \"AMARELO\");\n  cam.auditoria.push(\"ERRATA_CAM01_COURO:7490>7940\");\n}\n\nconst qua = achar(\"QUA-45\", \"Travertino\");\nif (qua) flag(qua, \"DESCONTINUACAO\", \"Sai de linha em 31/03/2027\", \"AMARELO\");\n\nconst aleItens = rows.filter(r => r.codigo === \"ALE-65\" && r.variacao.toLowerCase().startsWith(\"freij\"));\nif (aleItens.length > 0) {\n  const principal = aleItens.find(r => r.preco_reconciliado === 1390) || aleItens[0];\n  principal.preco_pos_promocao = 1650;\n  flag(principal, \"PROMOCAO_VIGENCIA\", \"Promocional 1.390,00 ate 31/01/2027; apos passa para 1.650,00\", \"AMARELO\");\n  principal.auditoria.push(\"CONSOLIDADO_VIGENCIA_ALE65\");\n  for (let i = rows.length - 1; i >= 0; i--) {\n    if (rows[i].codigo === \"ALE-65\" && rows[i].variacao.toLowerCase().startsWith(\"freij\") && rows[i] !== principal) {\n      rows.splice(i, 1);\n    }\n  }\n}\n\nfor (const r of rows) {\n  if (r.preco_reconciliado === null) {\n    if (/sob consulta/i.test(r.valor_bruto_pdf)) flag(r, \"SOB_CONSULTA\", \"Requer cotacao comercial antes do cadastro\", \"AMARELO\");\n    else flag(r, \"PRECO_AUSENTE\", \"Item indisponivel nesta variacao (nao inferir)\", \"AMARELO\");\n  }\n}\n\nconst porProduto = {};\nfor (const r of rows) {\n  (porProduto[r.codigo] = porProduto[r.codigo] || []).push(r);\n}\nfor (const cod in porProduto) {\n  const validos = porProduto[cod].filter(r => r.preco_reconciliado !== null).sort((a, b) => a.preco_reconciliado - b.preco_reconciliado);\n  if (validos.length < 3) continue;\n  const mediana = validos[Math.floor(validos.length / 2)].preco_reconciliado;\n  for (const r of validos) {\n    if (mediana > 0 && (r.preco_reconciliado / mediana < 0.25 || r.preco_reconciliado / mediana > 4)) {\n      flag(r, \"ANOMALIA_PRECO\", `Valor ${r.valor_bruto_pdf} diverge >75% da mediana do SKU (${mediana})`, \"VERMELHO\");\n      r.status_fiscal_2027 = \"BLOQUEADO - Revisar Base Tributavel\";\n    }\n  }\n}\n\nfor (const r of rows) {\n  if (r.preco_reconciliado !== null) {\n    const cbs = Number((r.preco_reconciliado * ALIQUOTA_CBS_2027).toFixed(2));\n    const ibs = Number((r.preco_reconciliado * ALIQUOTA_IBS_2027).toFixed(2));\n    const retencao = Number((cbs + ibs).toFixed(2));\n    r.cbs_2027_10_5_est = cbs;\n    r.ibs_2027_0_1_est = ibs;\n    r.split_payment_2027_total_est = retencao;\n    r.liquido_caixa_2027_est = Number((r.preco_reconciliado - retencao).toFixed(2));\n  }\n}\n\nconst formatarLinha = (r) => ({\n  ...r,\n  flags: r.flags.length ? r.flags.join(\", \") : \"NENHUMA\",\n  auditoria: r.auditoria.join(\" | \")\n});\n\nconst catalogoCompleto = rows.map(formatarLinha);\nconst filaHITL = rows\n  .filter(r => r.status_hitl !== \"VERDE\")\n  .sort((a, b) => a.prioridade_revisao.localeCompare(b.prioridade_revisao))\n  .map(formatarLinha);\n\nconst total = rows.length;\nconst verdes = rows.filter(r => r.status_hitl === \"VERDE\").length;\nconst amarelos = rows.filter(r => r.status_hitl === \"AMARELO\").length;\nconst vermelhos = rows.filter(r => r.status_hitl === \"VERMELHO\").length;\n\nconst resumoExecutivo = [\n  { indicador: \"ID da Execucao (Run ID)\", valor: runId, observacao: \"Rastreabilidade ponta a ponta\" },\n  { indicador: \"Vigencia da Tabela\", valor: meta.vigencia || \"04/01/2027\", observacao: \"Cenario Reforma Tributaria 2027\" },\n  { indicador: \"Total de SKUs/Variacoes Processados\", valor: total, observacao: \"100% extraidos via IA Multimodal\" },\n  { indicador: \"Aprovacao Direta (Status VERDE)\", valor: `${verdes} (${total ? ((verdes/total)*100).toFixed(1) : 0}%)`, observacao: \"Prontos para integracao via API no ERP\" },\n  { indicador: \"Revisao Humana (Status AMARELO)\", valor: amarelos, observacao: \"Erratas aplicadas, vigencia promocional e sob consulta\" },\n  { indicador: \"Bloqueio Critico (Status VERMELHO)\", valor: vermelhos, observacao: \"Anomalia estatistica de preco detectada\" },\n  { indicador: \"Aliquota Split Payment Simulada (2027)\", valor: `${(ALIQUOTA_TOTAL_SPLIT * 100).toFixed(1)}%`, observacao: \"CBS (10,5%) + IBS Teste (0,1%) retidos na liquidacao\" }\n];\n\nreturn [{\n  json: {\n    run_id: runId,\n    resumo_executivo: resumoExecutivo,\n    fila_hitl: filaHITL,\n    catalogo_completo: catalogoCompleto\n  }\n}];\n"
+      },
+      "id": "<REDACTED>",
+      "name": "Regras deterministicas (erratas + HITL)1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        912
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "spreadsheet",
+        "title": "={{ $('Search files and folders1').item.json.name.replace('.pdf', '') }}.padronizado",
+        "sheetsUi": {
+          "sheetValues": [
+            {
+              "title": "1_Resumo_Executivo"
+            },
+            {
+              "title": "2_Fila_Revisao_HITL"
+            },
+            {
+              "title": "3_Catalogo_Padronizado"
+            }
+          ]
+        },
+        "options": {
+          "locale": "pt_BR"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        912
+      ],
+      "id": "<REDACTED>",
+      "name": "Create spreadsheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<REDACTED>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1g60iaxUfrHdApzfT_EahC0RTFIYh5IMS",
+          "mode": "list",
+          "cachedResultName": "teste Novo Ambiente",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1g60iaxUfrHdApzfT_EahC0RTFIYh5IMS"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1248,
+        912
+      ],
+      "id": "<REDACTED>",
+      "name": "Move file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "<REDACTED>",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "nodeGroups": [],
+  "activeVersion": {
+    "sameAsDraft": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "analisar-tabela",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "id": "<REDACTED>",
+        "name": "Webhook - Receber PDF",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          0,
+          112
+        ],
+        "webhookId": "<REDACTED>"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=Leia o PDF anexo. Transcreva TODAS as linhas de preÃ§o, preservando exatamente o valor impresso em valor_bruto_pdf (incluindo \"â\" e \"sob consulta\"). Use variacao = Grade 1..4 / Couro / acabamento conforme a tabela. Inclua a seÃ§Ã£o \"CorreÃ§Ãµes desta ediÃ§Ã£o\" em metadata.erratas. NÃO corrija, NÃO calcule e NÃO invente nada. Responda apenas o JSON estruturado.",
+          "hasOutputParser": true,
+          "options": {
+            "systemMessage": "Agente determinÃ­stico de extraÃ§Ã£o. Nunca altere valores impressos. Nunca interprete regras de negÃ³cio; apenas transcreva.",
+            "maxIterations": 2,
+            "returnIntermediateSteps": false,
+            "passthroughBinaryImages": true,
+            "passthroughBinaryPdfs": true
+          }
+        },
+        "id": "<REDACTED>",
+        "name": "Agente Multimodal - Extrair tabela",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          288,
+          112
+        ]
+      },
+      {
+        "parameters": {
+          "model": "google/gemini-2.5-flash",
+          "options": {
+            "maxTokens": 12000,
+            "responseFormat": "json_object",
+            "temperature": 0,
+            "timeout": 180000
+          }
+        },
+        "id": "<REDACTED>",
+        "name": "Gemini multimodal (OpenRouter)",
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+        "typeVersion": 1,
+        "position": [
+          176,
+          320
+        ],
+        "credentials": {
+          "openRouterApi": {
+            "id": "<REDACTED>",
+            "name": "openrouter_cloudfy"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "sessionIdType": "customKey",
+          "sessionKey": "={{ $('Webhook - Receber PDF').item.json.body.run_id }}",
+          "sessionTTL": 86400,
+          "contextWindowLength": 3
+        },
+        "id": "<REDACTED>",
+        "name": "Memoria de sessao Redis",
+        "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+        "typeVersion": 1.6,
+        "position": [
+          352,
+          336
+        ],
+        "credentials": {
+          "redis": {
+            "id": "<REDACTED>",
+            "name": "redis_cloudfy"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsonSchemaExample": "{ \"registros\": [{ \"codigo\": \"JAT-01\", \"produto\": \"SofÃ¡ JatobÃ¡\", \"variacao\": \"Grade 1\", \"valor_bruto_pdf\": \"9.870,00\", \"pagina_origem\": 2 }], \"metadata\": { \"vigencia\": \"04/01/2027\", \"ipi_pdf_pct\": 5, \"regra_com_pct\": 8, \"erratas\": [\"CAM-01 couro 7.940,00\"] } }"
+        },
+        "id": "<REDACTED>",
+        "name": "Parser estruturado",
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.3,
+        "position": [
+          480,
+          336
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const item = $input.first().json;\nconst out = (item && typeof item.output === \"object\" && item.output) ? item.output : (item || {});\nconst brutos = Array.isArray(out.registros) ? out.registros : [];\nconst runId = (item && item.run_id) || \"sem-run-id\";\nconst rows = brutos.map((r) => {\n  const raw = String(r.valor_bruto_pdf ?? \"\").trim();\n  const limpo = raw.replace(\"R$\", \"\").replace(/s/g, \"\");\n  let preco = null;\n  if (/^d{1,3}(.d{3})*(,d{2})?$/.test(limpo)) preco = Number(limpo.replace(/./g, \"\").replace(\",\", \".\"));\n  else if (/^d{1,3}(.d{3})?$/.test(limpo)) preco = Number(limpo.replace(/./g, \"\"));\n  return { codigo: String(r.codigo ?? \"\"), produto: String(r.produto ?? \"\"), variacao: String(r.variacao ?? \"\"), valor_bruto_pdf: raw, preco_extraido_pdf: preco, preco_reconciliado: preco, preco_base: preco, status_hitl: \"VERDE\", flags: [\"ALERTA_FISCAL_2027\"], motivo_alerta: \"\", alerta_fiscal_2027: \"SIM - validar IBS/CBS e IPI 2027 com contabilidade/ERP\", pagina_origem: Number(r.pagina_origem ?? 0), auditoria: [] };\n});\nconst achar = (c, v) => rows.find((r) => r.codigo === c && r.variacao === v);\nconst flag = (r, nome, motivo, status) => { if (!r.flags.includes(nome)) r.flags.push(nome); r.motivo_alerta = r.motivo_alerta ? r.motivo_alerta + \" | \" + motivo : motivo; if (status) r.status_hitl = status; };\nconst cam = achar(\"CAM-01\", \"Couro\");\nif (cam && cam.preco_reconciliado === 7490) { cam.preco_reconciliado = 7940; cam.preco_base = 7940; flag(cam, \"ERRATA_APLICADA\", \"Errata pag.4: 7.490,00 corrigido para 7.940,00\", \"AMARELO\"); cam.auditoria.push(\"ERRATA_CAM01_COURO:7490.00>7940.00\"); }\nconst qua = achar(\"QUA-45\", \"Travertino\");\nif (qua) flag(qua, \"DESCONTINUACAO\", \"Qua-45 Travertino sai de linha em 31/03/2027\", \"AMARELO\");\nconst ale = achar(\"ALE-65\", \"FreijÃ³\") || achar(\"ALE-65\", \"Freijo\");\nif (ale) { ale.preco_pos_promocao = 1650; flag(ale, \"PROMOCAO_VIGENCIA\", \"ALE-65 Freijo: promocional 1.390,00 ate 31/01/2027, depois 1.650,00\", \"AMARELO\"); }\nfor (const r of rows) {\n  if (r.preco_extraido_pdf === null) {\n    if (/sob consulta/i.test(r.valor_bruto_pdf)) flag(r, \"SOB_CONSULTA\", \"Preco sob consulta: requer cotacao\", \"AMARELO\");\n    else flag(r, \"PRECO_AUSENTE\", \"Preco ausente: nao inferir valor\", \"AMARELO\");\n  }\n}\nconst familias = {};\nfor (const r of rows) { const f = r.codigo.split(\"-\")[0] + \"/\" + r.variacao; (familias[f] = familias[f] || []).push(r); }\nfor (const chave in familias) {\n  const grupo = familias[chave].filter((r) => r.preco_reconciliado !== null).sort((a, b) => a.preco_reconciliado - b.preco_reconciliado);\n  if (grupo.length < 3) continue;\n  const mediana = grupo[Math.floor(grupo.length / 2)].preco_reconciliado;\n  for (const r of grupo) { if (mediana > 0 && (r.preco_reconciliado / mediana < 0.25 || r.preco_reconciliado / mediana > 4)) flag(r, \"ALERTA_ANOMALIA_PRECO\", \"Anomalia: \" + r.valor_bruto_pdf + \" diverge da mediana \" + mediana + \". Valor mantido.\", \"VERMELHO\"); }\n}\nconst contagens = { total: rows.length, verde: rows.filter((r) => r.status_hitl === \"VERDE\").length, amarelo: rows.filter((r) => r.status_hitl === \"AMARELO\").length, vermelho: rows.filter((r) => r.status_hitl === \"VERMELHO\").length };\nreturn [{ json: { run_id: runId, linhas: rows, contagens: contagens, metadata: out.metadata || {} } }];"
+        },
+        "id": "<REDACTED>",
+        "name": "Regras deterministicas (erratas + HITL)",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          688,
+          112
+        ]
+      },
+      {
+        "parameters": {
+          "tableId": "={{ 'pipeline_runs' }}",
+          "fieldsUi": {
+            "fieldValues": [
+              {
+                "fieldId": "run_id",
+                "fieldValue": "={{ $json.run_id }}"
+              },
+              {
+                "fieldId": "modo",
+                "fieldValue": "offline"
+              },
+              {
+                "fieldId": "provedor_vision",
+                "fieldValue": "openrouter"
+              },
+              {
+                "fieldId": "modelo_vision",
+                "fieldValue": "google/gemini-2.5-flash"
+              },
+              {
+                "fieldId": "contagens",
+                "fieldValue": "={{ JSON.stringify($json.contagens) }}"
+              }
+            ]
+          }
+        },
+        "id": "<REDACTED>",
+        "name": "Supabase - Registrar execucao",
+        "type": "n8n-nodes-base.supabase",
+        "typeVersion": 1,
+        "position": [
+          912,
+          112
+        ],
+        "credentials": {
+          "supabaseApi": {
+            "id": "<REDACTED>",
+            "name": "Supabase account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "linhas",
+          "options": {}
+        },
+        "id": "<REDACTED>",
+        "name": "Separar linhas para XLSX",
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          1136,
+          112
+        ]
+      },
+      {
+        "parameters": {
+          "operation": "xlsx",
+          "options": {
+            "fileName": "tabela_precos_padronizada.xlsx",
+            "headerRow": true,
+            "sheetName": "Precos_Padronizados"
+          }
+        },
+        "id": "<REDACTED>",
+        "name": "Gerar XLSX",
+        "type": "n8n-nodes-base.convertToFile",
+        "typeVersion": 1.2,
+        "position": [
+          1360,
+          112
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "binary",
+          "options": {}
+        },
+        "id": "<REDACTED>",
+        "name": "Responder com XLSX",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          1584,
+          112
+        ]
+      }
+    ],
+    "connections": {
+      "Webhook - Receber PDF": {
+        "main": [
+          [
+            {
+              "node": "Agente Multimodal - Extrair tabela",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Agente Multimodal - Extrair tabela": {
+        "main": [
+          [
+            {
+              "node": "Regras deterministicas (erratas + HITL)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Gemini multimodal (OpenRouter)": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Agente Multimodal - Extrair tabela",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Memoria de sessao Redis": {
+        "ai_memory": [
+          [
+            {
+              "node": "Agente Multimodal - Extrair tabela",
+              "type": "ai_memory",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parser estruturado": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "Agente Multimodal - Extrair tabela",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Regras deterministicas (erratas + HITL)": {
+        "main": [
+          [
+            {
+              "node": "Supabase - Registrar execucao",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Supabase - Registrar execucao": {
+        "main": [
+          [
+            {
+              "node": "Separar linhas para XLSX",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Separar linhas para XLSX": {
+        "main": [
+          [
+            {
+              "node": "Gerar XLSX",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Gerar XLSX": {
+        "main": [
+          [
+            {
+              "node": "Responder com XLSX",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": []
+  },
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "templateCredsSetupCompleted": true
+  }
+}

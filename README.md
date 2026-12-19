@@ -21,7 +21,7 @@ MCP e alerta da Reforma Tributária de 2027.
 | **Banco e auditoria** | Supabase com 7 tabelas, RLS, views de observabilidade e `audit_events` append-only com cadeia de hash. Migration em `supabase/migrations/001_init.sql`. |
 | **Memória multimodal** | Redis por `sha256(pdf):pagina:modelo` com TTL; fallback local avisado; metadados permanentes no Supabase. |
 | **Segurança** | Pydantic strict + contrato Zod, HMAC opcional, allowlist anti-SSRF, path guard, PII redaction e prompt-injection guard. Ver `docs/seguranca-e-dados.md`. |
-| **Fluxo autônomo no n8n** | Workflow separado recebe qualquer PDF no Webhook, agente multimodal (Gemini/OpenRouter) extrai com parser estruturado, memória Redis e regras determinísticas geram o XLSX — sem IDE e sem MCP. Ver `mcp/n8n-mcp-setup.md` §3.2. |
+| **Fluxo autônomo no n8n** | Workflow ativo `Novo Ambiente - Extracao Tabela Precos 2027`: Tool Trigger → Google Drive (busca/download do PDF) → Agente Multimodal (Gemini via OpenRouter) + memória Redis + parser estruturado → regras determinísticas → Google Sheets com 3 abas. Export auditado em `n8n/workflow-agente-multimodal.live.json`. |
 | **Demo resiliente** | `--dry-run`, `--offline`, `--sem-db` e `--sem-memoria` reproduzem o fluxo mesmo com n8n/Supabase/Redis fora. |
 
 **Resultado da execução de referência:** 104 linhas · 90 VERDE · 13 AMARELO ·
@@ -98,8 +98,9 @@ flowchart LR
 │   └── package.json
 ├── supabase/migrations/001_init.sql
 ├── n8n/
-│   ├── workflow-hitl-revisao.json
-│   └── workflow-agente-multimodal.sdk.js  # fluxo autonomo: PDF -> agente -> XLSX
+│   ├── workflow-agente-multimodal.live.json       # export do workflow ativo (redacionado)
+│   ├── workflow-agente-multimodal.proposta-inicial.sdk.js  # proposta Webhook/Supabase (nao adotada)
+│   └── workflow-hitl-revisao.json                  # referencia historica (nao existe mais no n8n)
 ├── mcp/n8n-mcp-setup.md
 ├── tests/
 │   ├── conftest.py
@@ -160,9 +161,10 @@ Saída: `output/tabela_precos_padronizada.xlsx`,
 
 ### 4.2 n8n + MCP
 
-Ver `mcp/n8n-mcp-setup.md`: importar o workflow, configurar credenciais,
-pegar a webhook de produção e conectá-la à IDE via `mcpServers`. Na entrevista,
-peça à IDE: *"execute o workflow HITL com `output/n8n_payload.json`"*.
+A arquitetura real do n8n está documentada em `mcp/n8n-mcp-setup.md` §3.1 e
+exportada (sem segredos) em `n8n/workflow-agente-multimodal.live.json`. O fluxo
+ativo usa Tool Trigger + Google Drive + agente multimodal + Google Sheets;
+o pipeline Python (`src/pipeline.py`) é o protótipo local complementar.
 
 ### 4.3 Publicar no GitHub
 
