@@ -1,7 +1,7 @@
 # n8n via MCP — conexão, teste e fallback local
 
 Este guia mostra como conectar a IDE ao n8n via MCP para **disparar, validar e
-apresentar** o fluxo HITL ao vivo, e como sobreviver a uma queda de internet ou
+apresentar** o fluxo de extração ao vivo, e como sobreviver a uma queda de internet ou
 do n8n durante a entrevista.
 
 ## 1. Pré-requisitos
@@ -69,7 +69,7 @@ Para o fluxo desta pasta, o mais importante é a URL do **Webhook** (não a URL
 da API). Ela vai em `.env`:
 
 ```env
-N8N_WEBHOOK_URL=https://<SUA_INSTANCIA_N8N>/webhook/tabela-precos-hitl
+N8N_WEBHOOK_URL=<WEBHOOK_DO_PIPELINE_PYTHON>
 LLM_API_KEY=
 LLM_PROVIDER=openrouter
 LLM_MODEL=google/gemini-2.5-flash
@@ -78,24 +78,13 @@ LLM_BASE_URL=https://openrouter.ai/api/v1
 
 ## 3. Importar e configurar o workflow
 
-1. No n8n: **Workflows → Import from file** → `n8n/workflow-hitl-revisao.json`.
-2. Configure as credenciais dos nós:
-   - `Vermelho - Aprovação Slack` e `Amarelo - Aprovação Slack`: Slack.
-   - `Vermelho - Registrar auditoria` e `Amarelo - Fila Sheets`: Google Sheets
-     (substitua `GOOGLE_SHEETS_ID` e crie as abas `Auditoria_Vermelho` e
-     `Fila_Conferencia`).
-   - `Email - Resumo ao time`: SMTP.
-3. Ative o workflow e copie a **Production webhook URL**.
-4. Cole essa URL em `N8N_WEBHOOK_URL` no `.env`.
+O arquivo de importação é `n8n/workflow-agente-multimodal.live.json` — export
+do workflow ativo, com credenciais e IDs redacionados. Ao importar em outra
+instância, religue as credenciais: `Google Sheets account`,
+`Google Drive account`, `openrouter_cloudfy` e `redis_cloudfy`.
 
-O desenho do workflow é:
-
-```
-Webhook → Preparar itens → Switch(status_hitl)
-  ├─ VERMELHO → Sheets(auditoria) → Slack(sendAndWait: bloqueia) ─┐
-  ├─ AMARELO  → Sheets(fila)      → Slack(sendAndWait: confirma) ─┼→ Merge → Email → Consolidação → Respond
-   └─ VERDE    → NoOp ─────────────────────────────────────────────┘
-```
+> Não existe mais workflow HITL separado no n8n: a conferência humana está
+> representada pela aba `2_Fila_Revisao_HITL` na planilha gerada no Google Sheets.
 
 ### 3.1 Estado real do n8n (auditado via MCP, somente leitura)
 
@@ -132,10 +121,6 @@ determinístico. O workflow live contém estimativas CBS 10,5% / IBS 0,1% —
 são **estimativas**, não cálculo tributário definitivo; o repositório mantém a
 regra conservadora de `ALERTA_FISCAL_2027`.
 
-> O workflow HITL criado anteriormente **não existe mais** na instância.
-> `n8n/workflow-hitl-revisao.json` é referência histórica para importação
-> manual, não o estado atual do n8n.
->
 > `n8n/workflow-agente-multimodal.proposta-inicial.sdk.js` é a proposta com
 > Webhook/Supabase/Convert-to-File que **não** foi a versão adotada no n8n.
 > A fonte da verdade é o export `.live.json` acima.
@@ -144,10 +129,9 @@ regra conservadora de `ALERTA_FISCAL_2027`.
 
 Com o servidor MCP conectado, peça à IDE (linguagem natural):
 
-- "Liste os workflows do n8n e me diga o ID de `HITL - Revisão de Tabela de Preços 2027`."
+- "Liste os workflows do n8n e me diga o ID de `Novo Ambiente - Extracao Tabela Precos 2027`."
 - "Mostre os nós e conexões desse workflow."
-- "Execute o workflow com o payload de `output/n8n_payload.json` e me traga o
-  JSON de consolidação."
+- "Mostre a execução mais recente e o erro, se houver."
 - "Me mostre a execução mais recente e os itens que ficaram pendentes."
 
 Para validar sem depender da IDE:

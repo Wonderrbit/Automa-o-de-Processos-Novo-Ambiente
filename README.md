@@ -64,7 +64,7 @@ flowchart LR
 |---|---|---|---|
 | Ingestão / IA | `src/extractor.py` | lê texto, rasteriza imagem, chama LLM com schema, registra latência/custo e origem | não corrige preço, não inventa valor |
 | Regras | `src/reconciler.py` | aplica erratas, detecta outliers/monotonicidade, seta flags e vigências | não chama IA, não remove valor suspeito |
-| Humano | `n8n/workflow-hitl-revisao.json` | aprova/rejeita no Slack, registra no Sheets | não altera o PDF |
+| Humano | aba `2_Fila_Revisao_HITL` da planilha gerada no n8n | regera revisão de VERDE/AMARELO/VERMELHO | não altera o PDF |
 | Fiscal | `src/reconciler.py` + aba `Regras_e_Vigencia` | sinaliza risco 2027 e mantém `preço base` rastreável | não calcula IBS/CBS/IPI definitivo |
 
 **Rastreabilidade por linha:** `valor_bruto_pdf` (texto exato) →
@@ -99,8 +99,7 @@ flowchart LR
 ├── supabase/migrations/001_init.sql
 ├── n8n/
 │   ├── workflow-agente-multimodal.live.json       # export do workflow ativo (redacionado)
-│   ├── workflow-agente-multimodal.proposta-inicial.sdk.js  # proposta Webhook/Supabase (nao adotada)
-│   └── workflow-hitl-revisao.json                  # referencia historica (nao existe mais no n8n)
+│   └── workflow-agente-multimodal.proposta-inicial.sdk.js  # proposta Webhook/Supabase (nao adotada)
 ├── mcp/n8n-mcp-setup.md
 ├── tests/
 │   ├── conftest.py
